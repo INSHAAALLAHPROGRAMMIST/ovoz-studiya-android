@@ -1,0 +1,15 @@
+name: api
+
+# Gapiring Android kutubxonasining ommaviy manbasini log'ga chiqaradi (versiya yangilanganda API'ni solishtirish uchun).
+on:
+  workflow_dispatch:
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Manbalar
+        run: |
+          curl -sSfL -o s.jar https://huggingface.co/islomov/gapi-uz-gapiring-v2/resolve/main/android/maven/uz/gapi/gapiring/0.2.0/gapiring-0.2.0-sources.jar
+          unzip -q -o s.jar -d src
+          find src -type f | sort | while read -r f; do echo "=================== $f"; cat "$f"; done
