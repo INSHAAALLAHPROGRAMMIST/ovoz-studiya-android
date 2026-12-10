@@ -126,7 +126,7 @@ object Raqam {
         // "5-chi", "20-asr", "2026-yil" -> tartib son; "5-6" -> oraliq; "10-ta" -> son + qo'shimcha
         qoida("""(?<![\d\-])(\d+)-(\d+)(?![\d])""") { m -> "${son(raqam(m.groupValues[1]))}-${m.groupValues[2]}" },
         qoida("""$SON-(?:chi|nchi|inchi)(?!\p{L})""") { m -> tartib(raqam(m.groupValues[1])) },
-        qoida("""$SON-?($QOSHIMCHA)(?![\p{L}'])""") { m -> son(raqam(m.groupValues[1])) + m.groupValues[2] },
+        qoida("""$SON[- ]?($QOSHIMCHA)(?![\p{L}'])""") { m -> son(raqam(m.groupValues[1])) + m.groupValues[2] },
         qoida("""$SON-(?=\p{L})""") { m -> tartib(raqam(m.groupValues[1])) + " " },
         qoida("""(?<![\p{L}\d])-(?=\d)""") { _ -> "minus " },
         qoida("""$SON""") { m -> son(raqam(m.groupValues[1])) },
