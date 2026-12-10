@@ -5,9 +5,11 @@ import org.junit.Test
 
 class RaqamTest {
     private fun tekshir(juftlar: List<Pair<String, String>>) {
-        for ((kirish, kutilgan) in juftlar) {
-            assertEquals(kirish, kutilgan.lowercase(), Raqam.tayyorla(kirish).lowercase().removeSuffix("."))
+        val farqlar = juftlar.mapNotNull { (kirish, kutilgan) ->
+            val chiqdi = Raqam.tayyorla(kirish).lowercase().removeSuffix(".")
+            if (chiqdi == kutilgan.lowercase()) null else "$kirish -> [$chiqdi], kutilgani [${kutilgan.lowercase()}]"
         }
+        assertEquals(farqlar.joinToString("\n"), 0, farqlar.size)
     }
 
     /** Kutilgan natijalar Python'dagi gapiring 0.2.0 normallashtirgichidan olingan (mustaqil etalon). */
