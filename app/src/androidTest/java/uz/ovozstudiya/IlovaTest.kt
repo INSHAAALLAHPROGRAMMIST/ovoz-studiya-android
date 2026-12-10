@@ -3,6 +3,7 @@ package uz.ovozstudiya
 import android.content.pm.PackageManager
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import android.net.Uri
 import android.util.Log
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
@@ -53,6 +55,20 @@ class IlovaTest {
         oyna.onNodeWithTag("matn").performTextReplacement("Tong otib chiroqlar so'ndi")
         oyna.onNodeWithText("Öqib beriş").performClick()
         oyna.waitUntil(120_000) { oyna.onAllNodes(hasTestTag("holat") and hasText("Tayyor: 1 bölak", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** Matn hali bo'laklanmagan holda to'g'ridan-to'g'ri saqlash ham oxirigacha borishi kerak. */
+    @Test fun bolaklanmaganMatnSaqlanadi() {
+        val fayl = File(context.cacheDir, "saqlash.wav").apply { delete() }
+        var vm: Model? = null
+        oyna.activityRule.scenario.onActivity { a ->
+            vm = ViewModelProvider(a)[Model::class.java]
+            vm!!.matnQoy("Saqlash sinovi")
+            vm!!.saqla("wav", Uri.fromFile(fayl))
+        }
+        oyna.waitUntil(120_000) { vm!!.holat.startsWith("Saqlandi") || vm!!.xato }
+        assertFalse(vm!!.holat, vm!!.xato)
+        assertTrue("fayl hajmi ${fayl.length()}", fayl.length() > 20_000)
     }
 
     @Test fun internetRuxsatiYoq() {

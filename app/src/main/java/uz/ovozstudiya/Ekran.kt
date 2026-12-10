@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -51,7 +50,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import uz.gapi.gapiring.Speech
@@ -95,15 +93,15 @@ private fun Belgi(matn: String, qiymat: Boolean, yoqiq: Boolean = true, ozgar: (
     }
 }
 
+/** Telefonda klaviaturasiz o'zgartiriladigan son. */
 @Composable
-private fun SonMaydoni(nom: String, qiymat: String, ozgar: (String) -> Unit) {
-    var yozuv by remember(qiymat) { mutableStateOf(qiymat) }
+private fun Qadam(nom: String, qiymat: Double, qadam: Double, eng: ClosedFloatingPointRange<Double>, ozgar: (Double) -> Unit) {
+    fun yangi(n: Double) = ozgar((Math.round(n * 10) / 10.0).coerceIn(eng.start, eng.endInclusive))
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(nom, Modifier.weight(1f))
-        OutlinedTextField(
-            yozuv, { yozuv = it; if (it.replace(',', '.').toDoubleOrNull() != null && !it.endsWith('.') && !it.endsWith(',')) ozgar(it.replace(',', '.')) },
-            Modifier.weight(0.5f), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        )
+        OutlinedButton({ yangi(qiymat - qadam) }, enabled = qiymat > eng.start) { Text("−") }
+        Text(if (qadam < 1) "%.1f".format(qiymat) else qiymat.toInt().toString(), Modifier.padding(horizontal = 12.dp))
+        OutlinedButton({ yangi(qiymat + qadam) }, enabled = qiymat < eng.endInclusive) { Text("+") }
     }
 }
 
@@ -227,15 +225,15 @@ fun Ekran(vm: Model) {
                         Belgi("Tabiiy ikkilaniş (yordamçi)", z.hesitant, z.role == "assistant" && z.manner != "serious") { v ->
                             soz { it.copy(hesitant = v, pace = null) }
                         }
-                        SonMaydoni("Variant raqami (seed)", p.seed.toString()) { v -> v.toIntOrNull()?.let { n -> vm.ozgartir { it.copy(seed = n.coerceIn(0, 999_999)) } } }
-                        SonMaydoni("Protsessor oqimlari", p.threads.toString()) { v -> v.toIntOrNull()?.let { n -> vm.ozgartir(false) { it.copy(threads = n.coerceIn(1, 8)) } } }
+                        Qadam("Variant raqami (seed)", p.seed.toDouble(), 1.0, 0.0..999_999.0) { n -> vm.ozgartir { it.copy(seed = n.toInt()) } }
+                        Qadam("Protsessor oqimlari", p.threads.toDouble(), 1.0, 1.0..8.0) { n -> vm.ozgartir(false) { it.copy(threads = n.toInt()) } }
 
                         HorizontalDivider()
                         Sarlavha("Böliş va pauzalar")
                         Tanlagich("Böliş", BOLISH_NOMI.keys.toList(), { BOLISH_NOMI.getValue(it) }, p.rejim) { r -> vm.ozgartir { it.copy(rejim = r) } }
-                        SonMaydoni("Banddagi misralar", p.misraSoni.toString()) { v -> v.toIntOrNull()?.let { n -> vm.ozgartir { it.copy(misraSoni = n.coerceIn(1, 20)) } } }
-                        SonMaydoni("Bölaklar orasi, s", p.pauza.toString()) { v -> v.toDoubleOrNull()?.let { n -> vm.ozgartir { it.copy(pauza = n.coerceIn(0.0, 10.0)) } } }
-                        SonMaydoni("Bandlar orasi, s", p.bandPauza.toString()) { v -> v.toDoubleOrNull()?.let { n -> vm.ozgartir { it.copy(bandPauza = n.coerceIn(0.0, 10.0)) } } }
+                        Qadam("Banddagi misralar", p.misraSoni.toDouble(), 1.0, 1.0..20.0) { n -> vm.ozgartir { it.copy(misraSoni = n.toInt()) } }
+                        Qadam("Bölaklar orasi, s", p.pauza, 0.1, 0.0..10.0) { n -> vm.ozgartir { it.copy(pauza = n) } }
+                        Qadam("Bandlar orasi, s", p.bandPauza, 0.1, 0.0..10.0) { n -> vm.ozgartir { it.copy(bandPauza = n) } }
                         Belgi("Misra oxirida qisqa töxtaş", p.vergul) { v -> vm.ozgartir { it.copy(vergul = v) } }
                         Belgi("Raqam va sanalar sözga aylantirilsin", p.normalize.isNotEmpty()) { v -> vm.ozgartir { it.copy(normalize = if (v) "literary" else "") } }
                         OutlinedButton(vm::korish) { Text("Ovozga nima beriladi?") }

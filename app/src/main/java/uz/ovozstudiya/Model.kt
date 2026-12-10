@@ -210,7 +210,8 @@ class Model(ilova: Application) : AndroidViewModel(ilova) {
         val yangi = matn.replace(Regex("\\s+"), " ").trim()
         if (yangi.isEmpty() || yangi == b.matn) return
         toxtat()
-        bolaklar = bolaklar.toMutableList().also { it[i] = b.copy(matn = Matn.alifbo(yangi)) }
+        val tayyor = Matn.alifbo(yangi).let { if (p.normalize.isEmpty()) it else Raqam.tayyorla(it) }
+        bolaklar = bolaklar.toMutableList().also { it[i] = b.copy(matn = tayyor) }
         xabar("Bölak özgardi. Asosiy matn özgarmaydi.")
     }
 
@@ -230,7 +231,7 @@ class Model(ilova: Application) : AndroidViewModel(ilova) {
     fun faylNomi(format: String) = "${nom()}.$format"
 
     private suspend fun baytlar(format: String): ByteArray {
-        if (eskirgan) { toxtat(); bolakla() }
+        if (eskirgan) bolakla()
         val qismlar = hammasi(bolaklar)
         xabar("Saqlanmoqda…")
         return withContext(Dispatchers.Default) {
