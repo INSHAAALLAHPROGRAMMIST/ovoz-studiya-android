@@ -25,7 +25,24 @@ class MatnTest {
 
     @Test fun uzunMatnBolinadi() {
         assertTrue(Matn.bol("soz ".repeat(300)).all { it.matn.length <= Matn.ENG_UZUN })
-        assertTrue(Matn.bol(List(5) { SHER }.joinToString("\n")).size > 1)
+        assertTrue(Matn.bol(List(10) { SHER }.joinToString("\n")).size > 1)
+    }
+
+    @Test fun faqatBoshQatorAjratadi() {
+        val abzas = "Bugun biz yangi mavzuni\nboshlaymiz. U juda qiziq va\nfoydali. ".repeat(4).trim()
+        for (rejim in listOf("avto", "band")) {
+            val b = Matn.bol("$abzas\n\nEndi ikkinchi qism. Savol bering.", rejim = rejim, bandPauza = 1.0)
+            assertEquals(rejim, 2, b.size)
+            assertEquals(rejim, "Endi ikkinchi qism. Savol bering.", b[1].matn)
+            assertEquals(rejim, abzas.split(Regex("\\s+")), b[0].matn.split(" "))
+            assertEquals(rejim, 1.0, b[0].pauza, 0.0)
+        }
+    }
+
+    @Test fun judaUzunBoshQatorsizMatnGapOxiridaKesiladi() {
+        val b = Matn.bol("Bu gap taxminan o'ttiz belgili. ".repeat(80))
+        assertTrue(b.size > 1)
+        assertTrue(b.all { it.matn.endsWith(".") && it.matn.length <= Matn.ENG_UZUN })
     }
 
     @Test fun uzunPauzaFaqatBoshQatorda() {

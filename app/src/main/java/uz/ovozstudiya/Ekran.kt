@@ -177,7 +177,7 @@ fun Ekran(vm: Model) {
                     OutlinedTextField(
                         qiymat, { maydon = it; if (it.text != p.matn) vm.matnQoy(it.text) },
                         Modifier.fillMaxWidth().testTag("matn"), minLines = 6, maxLines = 14,
-                        placeholder = { Text("Matn yoki şeʼr yozing, yoki fayl oçing (txt, pdf, docx). Şeʼr bandlarini boş qator bilan ajrating.") },
+                        placeholder = { Text("Matn yoki şeʼr yozing, yoki fayl oçing (txt, pdf, docx). Bölaklar boş qator (ikki marta Enter) bilan ajratiladi.") },
                     )
                     var sahna by rememberSaveable { mutableStateOf(false) }
                     TextButton({ sahna = !sahna }) { Text("Bir matnda bir neça ovoz (sahna) ${if (sahna) "▴" else "▾"}") }

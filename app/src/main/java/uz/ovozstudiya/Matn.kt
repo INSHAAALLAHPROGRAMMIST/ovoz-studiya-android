@@ -18,8 +18,9 @@ data class Bolak(val matn: String, val sozlama: Sozlama, val pauza: Double, val 
 class MatnXatosi(xabar: String) : IllegalArgumentException(xabar)
 
 object Matn {
-    const val ENG_UZUN = 280
-    private const val AVTO_CHEGARA = 200
+    /** Xavfsizlik chegarasi: bo'sh qatorsiz bundan uzun matn gap oxirida kesiladi. */
+    const val ENG_UZUN = 1000
+    private val GAP_BELGISI = Regex("[.!?…]")
 
     private val OVOZLAR = mapOf("f1" to "f1", "ayol" to "f1", "m1" to "m1", "erkak" to "m1")
     private val SURATLAR = mapOf("slow" to "slow", "sekin" to "slow", "fast" to "fast", "tez" to "fast")
@@ -130,8 +131,15 @@ object Matn {
         return natija to boshi
     }
 
+    /** Kichik harf bilan boshlangan davom qatori bor: matn gap o'rtasidan qatorga bo'lingan. */
+    private fun uzilgan(qatorlar: List<String>) = qatorlar.drop(1).any { it.firstOrNull()?.isLowerCase() == true }
+
+    /** Tinish belgisiz she'r: faqat shunda qator (misra) bo'lak chegarasi bo'la oladi. */
+    private fun sher(qatorlar: List<String>) = !uzilgan(qatorlar) && qatorlar.none { GAP_BELGISI.containsMatchIn(it) }
+
+    /** Gap o'rtasidan uzilgan matnda vergul qo'yilmaydi. */
     private fun birlashtir(qatorlar: List<String>, vergul: Boolean): String {
-        if (!vergul) return qatorlar.joinToString(" ")
+        if (!vergul || uzilgan(qatorlar)) return qatorlar.joinToString(" ")
         return qatorlar.mapIndexed { i, q ->
             if (i == qatorlar.lastIndex || q.isEmpty() || q.last() in TUGASH || q.last() == ']') q else "$q,"
         }.joinToString(" ")
@@ -153,23 +161,6 @@ object Matn {
         return natija
     }
 
-    private fun avto(qatorlar: List<String>): List<List<String>> {
-        val natija = ArrayList<ArrayList<String>>()
-        natija.add(ArrayList())
-        var uzunlik = 0
-        for (q in qatorlar) {
-            if (natija.last().isNotEmpty() && uzunlik + q.length + 1 > AVTO_CHEGARA) {
-                natija.add(ArrayList()); uzunlik = 0
-            }
-            natija.last().add(q)
-            uzunlik += q.length + 1
-            if (uzunlik >= AVTO_CHEGARA * 0.6 && q.isNotEmpty() && q.last() in ".!?…") {
-                natija.add(ArrayList()); uzunlik = 0
-            }
-        }
-        return natija.filter { it.isNotEmpty() }
-    }
-
     /** [tayyorla]: har qatorga qo'llanadigan o'zgartirish (raqamlarni so'zga aylantirish). */
     fun bol(
         matn: String, asos: Sozlama = Sozlama(), rejim: String = "avto", pauza: Double = 0.3, bandPauza: Double = 1.0,
@@ -180,11 +171,12 @@ object Matn {
         val (guruhlar, boshi) = guruhlar(matn, asos, tayyorla)
         val bolaklar = ArrayList<Bolak>()
         for (g in guruhlar) {
-            val qismlar = when (rejim) {
-                "misra" -> g.qatorlar
-                "band" -> g.qatorlar.chunked(maxOf(1, misraSoni)).map { birlashtir(it, vergul) }
-                "jumla" -> birlashtir(g.qatorlar, vergul).split(JUMLA).filter { it.isNotBlank() }
-                else -> avto(g.qatorlar).map { birlashtir(it, vergul) }
+            val qismlar = when {
+                rejim == "misra" -> g.qatorlar
+                rejim == "jumla" -> birlashtir(g.qatorlar, vergul).split(JUMLA).filter { it.isNotBlank() }
+                rejim == "band" && sher(g.qatorlar) -> g.qatorlar.chunked(maxOf(1, misraSoni)).map { birlashtir(it, vergul) }
+                // bo'sh qatorgacha bo'lgan hamma matn bitta bo'lak: bo'linishni foydalanuvchi boshqaradi
+                else -> listOf(birlashtir(g.qatorlar, vergul))
             }
             qismlar.forEachIndexed { i, qism ->
                 val uzun = qisqart(qism)

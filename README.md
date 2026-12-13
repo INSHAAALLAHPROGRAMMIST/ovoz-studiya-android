@@ -12,6 +12,7 @@ Windows versiyasi: [ovoz-studiya](https://github.com/INSHAAALLAHPROGRAMMIST/ovoz
 - Standart rejim (9 uslub) va kengaytirilgan rejim (rol, ohang, sur'at, jiddiy, ikkilanish, seed, oqimlar,
   bo'lish va pauzalar).
 - Ikki ovoz, bir matnda bir necha ovoz (`@ayol ...`, `@erkak ...`), `[jim 2]`, `[laugh] [sigh] [breath] [pause]`.
+- Bo'laklarni bo'sh qator (ikki marta Enter) ajratadi: matn gap o'rtasidan bo'linmaydi.
 - Har bo'lakni alohida eshitish, boshqa variant, matnini tuzatish.
 - `ö ğ ş ç`, kirill, raqam, sana, vaqt, pul va telefon raqamlarini o'qishga tayyorlash.
 - txt, pdf, docx ochish; boshqa ilovadan matnni "Ulashish" orqali yuborish.

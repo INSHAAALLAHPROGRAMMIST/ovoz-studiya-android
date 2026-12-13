@@ -2,6 +2,11 @@
 
 O'zbekcha matn va she'rni internetsiz ovozga aylantiradi. Ilovada internet ruxsati yo'q.
 
+## Bu versiyada
+
+Matn endi gap o'rtasidan bo'linmaydi: bo'laklarni faqat bo'sh qator (ikki marta Enter) ajratadi. Juda uzun
+(1000 belgidan ortiq) bo'lak gap oxirida kesiladi. Uzun bo'lakda birinchi ovoz boshlanguncha ko'proq kutiladi.
+
 ## O'rnatish
 
 Pastdagi `.apk` faylni telefonga yuklab oching. Android 7.0 va undan yuqori. Birinchi ochilishda model telefonga
