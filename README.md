@@ -25,9 +25,8 @@ Windows versiyasi: [ovoz-studiya](https://github.com/INSHAAALLAHPROGRAMMIST/ovoz
 
 ## O'rnatish
 
-APK [Actions](../../actions) sahifasidagi oxirgi qo'lda ishga tushirilgan `build` ishining
-`ovoz-studiya-apk` faylida. Android 7.0 va undan yuqori. Birinchi ochilishda model telefonga yoziladi
-(~117 MB joy).
+[Releases](../../releases) sahifasidan `.apk` faylni yuklab o'rnating (hozircha sinov versiyasi).
+Android 7.0 va undan yuqori. Birinchi ochilishda model telefonga yoziladi (~117 MB joy).
 
 ## Yig'ish
 

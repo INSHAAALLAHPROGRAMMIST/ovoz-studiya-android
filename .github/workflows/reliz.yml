@@ -1,0 +1,34 @@
+name: reliz
+
+# Tekshirilgan build ishidagi APK'ni aynan o'zini pre-release qilib e'lon qiladi (qayta yig'ilmaydi).
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "APK yig'ilgan build ishining raqami (URL oxiridagi son)"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  reliz:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: APK'ni olish va e'lon qilish
+        run: |
+          read -r raqam sha holat < <(gh run view "$RUN_ID" --json number,headSha,conclusion --jq '[.number,.headSha,.conclusion]|@tsv')
+          test "$holat" = success
+          gh run download "$RUN_ID" -n ovoz-studiya-apk -D apk
+          mv apk/app-release.apk "OvozStudiyasi-0.1.$raqam.apk"
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          iz=$("$BT/apksigner" verify --print-certs ./*.apk | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
+          sed "s/@IZ@/$iz/" .github/reliz-izohi.md > izoh.md
+          gh release create "v0.1.$raqam" ./*.apk --target "$sha" --prerelease \
+            --title "Ovoz Studiyasi 0.1.$raqam (sinov)" --notes-file izoh.md
