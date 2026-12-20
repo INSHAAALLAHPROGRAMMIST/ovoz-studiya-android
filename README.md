@@ -3,6 +3,8 @@
 O'zbekcha matn va she'rni **internetsiz** ovozga aylantiradigan Android ilovasi. Ilovada internet ruxsati
 umuman yo'q. Ovoz: [Gapiring](https://gapi.uz/en/gapiring/) 0.2.0.
 
+<img src="docs/ekran-matn.png" width="260" alt="Ovoz Studiyasi: matn kiritiş"> <img src="docs/ekran-sozlama.png" width="260" alt="Ovoz Studiyasi: ovoz, uslub, tezlik va saqlaş"> <img src="docs/ekran-bolaklar.png" width="260" alt="Ovoz Studiyasi: matn bölaklari">
+
 > Gapiring by Gapi (https://gapi.uz), an adaptation of Kyutai Pocket TTS, CC BY 4.0
 
 Windows versiyasi: [ovoz-studiya](https://github.com/INSHAAALLAHPROGRAMMIST/ovoz-studiya)
