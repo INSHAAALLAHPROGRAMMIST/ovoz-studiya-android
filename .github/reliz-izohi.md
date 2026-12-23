@@ -4,8 +4,11 @@ O'zbekcha matn va she'rni internetsiz ovozga aylantiradi. Ilovada internet ruxsa
 
 ## Bu versiyada
 
-Matn endi gap o'rtasidan bo'linmaydi: bo'laklarni faqat bo'sh qator (ikki marta Enter) ajratadi. Juda uzun
-(1000 belgidan ortiq) bo'lak gap oxirida kesiladi. Uzun bo'lakda birinchi ovoz boshlanguncha ko'proq kutiladi.
+Maxfiylik tuzatishi: ilovada yozilgan matn endi Android zaxira nusxasiga (Google hisobiga) qo'shilmaydi. Avvalgi
+versiyalarda, telefonda zaxiralash yoqilgan bo'lsa, matn unga tushishi mumkin edi. Yangi telefonga ko'chirishda ham
+matn o'tmaydi: kerakli matn va ovozni oldindan faylga saqlang.
+
+Ovoz va imkoniyatlar o'zgarmagan.
 
 ## O'rnatish
 

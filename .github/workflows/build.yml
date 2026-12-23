@@ -80,6 +80,19 @@ jobs:
           ls -l app/build/outputs/apk/release/
           "$BT/aapt2" dump permissions app/build/outputs/apk/release/*.apk
           "$BT/apksigner" verify --print-certs app/build/outputs/apk/release/*.apk | grep -E "DN|SHA-256"
+      - name: Ruxsatlar va zaxira (internet ham, zaxira ham bo'lmasligi shart)
+        run: |
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          APK="$(ls app/build/outputs/apk/release/*.apk | head -1)"
+          "$BT/aapt2" dump permissions "$APK" > ruxsatlar.txt
+          grep -q '^package: uz.ovozstudiya' ruxsatlar.txt
+          ORTIQCHA="$(grep 'uses-permission' ruxsatlar.txt | grep -v "name='uz.ovozstudiya.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'" || true)"
+          if [ -n "$ORTIQCHA" ]; then echo "XATO: kutilmagan ruxsat: $ORTIQCHA"; exit 1; fi
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" > manifest.txt
+          grep -iE 'allowBackup|dataExtractionRules' manifest.txt
+          grep -qE 'allowBackup.*=false' manifest.txt
+          grep -q 'dataExtractionRules' manifest.txt
+          echo "Toza: ruxsat yo'q, zaxira o'chiq."
       - uses: actions/upload-artifact@v4
         with:
           name: ovoz-studiya-apk
